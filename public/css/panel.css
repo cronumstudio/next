@@ -1,0 +1,199 @@
+/* The panels of a branch (dialogs.js): an open branch's card and its three ways on, and the
+   card of a finished one, a chip on the line. On the kit's dialog: a sheet on a phone, and for a
+   finished branch a panel at the side on a wide screen, so the line stays in sight. */
+
+/* ---------------------------- an open branch's card --------------------------- */
+
+/* Step done is what a card is opened for most: the primary way, across the whole row. */
+.step-card__way.is-done {
+  grid-column: 1 / -1;
+  border-color: var(--kit-accent);
+  background: var(--kit-accent);
+  color: var(--kit-on-accent);
+}
+.step-card__way.is-done:hover { background: color-mix(in srgb, var(--kit-accent) 88%, var(--kit-text)); }
+.step-card__way.is-done[aria-pressed="true"] {
+  background: var(--kit-accent-soft);
+  color: var(--kit-accent);
+}
+/* On the main branch, which isn't abandoned, the sub-branch has the row to itself. */
+.step-card__ways > .step-card__way:last-child:nth-child(2) { grid-column: 1 / -1; }
+.step-card__way.is-abandon[aria-pressed="true"] {
+  border-color: var(--stuck);
+  background: var(--kit-danger-soft);
+  color: var(--stuck-text);
+}
+
+/* Step done: whether the branch goes on or ends here, two big choices with what each means. */
+.step-card__options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.step-card__option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 64px;
+  padding: 12px;
+  border: 1px solid var(--kit-border);
+  border-radius: var(--look-r-md);
+  background: var(--kit-panel);
+  color: var(--kit-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: background .12s ease, border-color .12s ease;
+}
+.step-card__option:hover { background: var(--kit-hover); }
+.step-card__option:focus-visible { outline: 2px solid var(--kit-accent); outline-offset: 2px; }
+.step-card__option > .kit-icon { flex: none; margin-top: 1px; color: var(--kit-muted); }
+.step-card__option.is-close > .kit-icon { color: var(--fresh); }
+.step-card__option-text { display: grid; gap: 2px; min-width: 0; }
+.step-card__option-text strong { font-size: var(--look-subhead); }
+.step-card__option-text small { color: var(--kit-muted); font-size: var(--look-footnote); line-height: 1.35; }
+.step-card__option[aria-pressed="true"] {
+  border-color: var(--kit-accent);
+  background: var(--kit-accent-soft);
+}
+.step-card__option[aria-pressed="true"] > .kit-icon { color: var(--kit-accent); }
+@media (max-width: 380px) {
+  .step-card__options { grid-template-columns: 1fr; }
+}
+
+/* A required field left empty: the kit's red border, and why under it. */
+.step-card .kit-field > .kit-error { margin-top: 2px; }
+
+/* Continue with AI: a pill under the step, its border the assistants' colours and a faint glow
+   that grows under the pointer. Still: it calls the eye without taking it from Step done. */
+.step-card {
+  --ai-1: #19B6E6; --ai-2: #7C3AED; --ai-3: #E8799F; --ai-4: #FFC21A;
+  --ai-glow: .2; --ai-glow-hover: .55;
+}
+:root[data-theme="dark"] .step-card {
+  --ai-1: #5CC3E4; --ai-2: #A98BF5; --ai-3: #E8799F; --ai-4: #FFC94D;
+  --ai-glow: .28; --ai-glow-hover: .7;
+}
+.step-card__ai {
+  --ai-ring: conic-gradient(from 135deg, var(--ai-1), var(--ai-2), var(--ai-3), var(--ai-4), var(--ai-1));
+  position: relative;
+  isolation: isolate;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  margin-top: 4px;
+  padding: 8px 18px 8px 14px;
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  background: linear-gradient(var(--kit-panel), var(--kit-panel)) padding-box, var(--ai-ring) border-box;
+  color: var(--kit-text);
+  font: inherit;
+  font-size: var(--look-subhead);
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform .15s ease;
+}
+.step-card__ai::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--ai-ring);
+  filter: blur(12px);
+  opacity: var(--ai-glow);
+  transition: opacity .2s ease, filter .2s ease;
+}
+.step-card__ai:hover { transform: translateY(-1px); }
+.step-card__ai:hover::before { opacity: var(--ai-glow-hover); filter: blur(16px); }
+.step-card__ai:active { transform: none; }
+.step-card__ai:focus-visible { outline: 2px solid var(--kit-accent); outline-offset: 4px; }
+.step-card__ai-spark {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  background: linear-gradient(135deg, var(--ai-1), var(--ai-2) 55%, var(--ai-3));
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M10 3c.5 4.2 2.8 6.5 7 7-4.2.5-6.5 2.8-7 7-.5-4.2-2.8-6.5-7-7 4.2-.5 6.5-2.8 7-7zM19 2c.25 1.6 1.4 2.75 3 3-1.6.25-2.75 1.4-3 3-.25-1.6-1.4-2.75-3-3 1.6-.25 2.75-1.4 3-3z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+@media (max-width: 420px) {
+  .step-card__ai { justify-self: stretch; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .step-card__ai, .step-card__ai::before { transition: none; }
+}
+
+/* ---------------------------- a finished branch's card ------------------------- */
+
+.branch-card__head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.branch-card__name {
+  margin: 0;
+  min-width: 0;
+  font-size: 19px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+:root[data-look="clean"] .branch-card__name { font-size: var(--look-title2); }
+.branch-card__badge .kit-icon { width: 13px; height: 13px; }
+.branch-card__badge.is-done { background: color-mix(in srgb, var(--kit-ok) 14%, transparent); color: var(--kit-ok); }
+.branch-card__badge.is-abandoned { background: var(--kit-hover); color: var(--kit-muted); }
+.branch-card__meta { margin: -8px 0 0; color: var(--kit-muted); font-size: var(--look-footnote); }
+.branch-card__section {
+  display: grid;
+  gap: 6px;
+  padding-inline-start: 14px;
+  border-inline-start: 4px solid var(--branch-color, var(--kit-accent));
+}
+.branch-card__section[hidden] { display: none; }
+.branch-card__section .kit-eyebrow { margin: 0; }
+/* An abandoned branch's line is grey, as its chip. */
+.branch-card.is-abandoned .branch-card__section { border-inline-start-color: var(--kit-border); }
+.branch-card__text {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  font-size: var(--look-callout);
+  line-height: 1.5;
+}
+.branch-card__text.is-empty { color: var(--kit-muted); font-style: italic; }
+
+/* How it got there: its steps, newest first, each a dot of the branch's colour. */
+.branch-card__steps { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.branch-card__steps li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 8px;
+  font-size: var(--look-callout);
+}
+.branch-card__dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--branch-color, var(--kit-accent));
+  transform: translateY(-1px);
+}
+.branch-card.is-abandoned .branch-card__dot { background: var(--kit-muted); }
+.branch-card__step { overflow-wrap: anywhere; }
+.branch-card__when { color: var(--kit-muted); font-size: var(--look-footnote); white-space: nowrap; }
+.branch-card__more:empty { display: none; }
+
+/* On a phone, a lower sheet: the line it was opened from stays in sight above it. */
+@media (max-width: 640px) {
+  .branch-card { max-height: 66dvh; }
+  .branch-card::backdrop { background: color-mix(in srgb, var(--kit-scrim) 45%, transparent); }
+}
+
+/* On a wide screen, a panel at the side, the whole height, beside the line. */
+@media (min-width: 960px) {
+  .branch-card {
+    --kit-dialog-width: 420px;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0 0 0 auto;
+    border-radius: var(--look-r-xl) 0 0 var(--look-r-xl);
+    animation: branch-card-in .2s ease-out;
+  }
+  .branch-card::backdrop { background: color-mix(in srgb, var(--kit-scrim) 35%, transparent); }
+}
+@keyframes branch-card-in { from { transform: translateX(32px); opacity: .5; } }
+@media (prefers-reduced-motion: reduce) {
+  .branch-card { animation: none; }
+}

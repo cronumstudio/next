@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" data-app="next">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Next</title>
+<meta name="description" content="Log what you did and what comes next, for every project.">
+<meta name="theme-color" content="#FAF8F4" media="(prefers-color-scheme: light)" data-kit-ground>
+<meta name="theme-color" content="#13161A" media="(prefers-color-scheme: dark)" data-kit-ground>
+<meta name="color-scheme" content="light dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<!-- Opaque, not black-translucent: with it and viewport-fit=cover, iOS 26 makes an installed app's
+     view shorter than the screen by the status bar (WebKit 301108), a blank band at its foot. The
+     bar has the colour of theme-color, which suite-core's theme.js paints in the page's ground
+     (data-kit-ground). A Home Screen app keeps the style it was added with: re-added, it changes. -->
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Next">
+<!-- Paths relative to this page: / on its own, /next/ as a module of a host (suite-core host.js). -->
+<link rel="manifest" href="manifest.webmanifest">
+<!-- The SVG for whoever understands it; Safari keeps the PNGs. The icons come
+     from Cronum Studio's brand sources. -->
+<link rel="icon" href="icons/favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="icon" href="icons/favicon.png?v=2" sizes="64x64" type="image/png">
+<link rel="icon" href="icons/favicon.svg?v=2" type="image/svg+xml">
+<!-- iOS: opaque and full bleed, it rounds the corners itself. -->
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-180.png?v=2">
+<link rel="apple-touch-icon" sizes="167x167" href="icons/apple-touch-167.png?v=2">
+<link rel="apple-touch-icon" sizes="152x152" href="icons/apple-touch-152.png?v=2">
+<link rel="preload" href="suite/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<!-- The suite's interface (the web kit): the brand's tokens and fonts, then its components,
+     then what is Next's own. -->
+<link rel="stylesheet" href="suite/tokens.css">
+<link rel="stylesheet" href="suite/kit.css">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/panel.css">
+<!-- Before the first paint: avoids a light flash when opening in dark mode (the kit's). -->
+<script src="suite/theme.js"></script>
+</head>
+<body>
+
+<!-- Nothing to read here: the kit draws the frame, sign-in and Settings (suite/shell.js,
+     signin.js, settings.js) and Next its views inside, with every text from public/i18n.
+     boot.js mounts it on this page; Cronum Work's shell mounts js/main.js in a window. -->
+<script type="module" src="js/boot.js"></script>
+</body>
+</html>

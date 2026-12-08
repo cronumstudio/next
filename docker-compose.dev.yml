@@ -1,0 +1,121 @@
+# Next on its own, for development: the checkout runs in a container with its
+# code mounted, so a change needs no rebuild.
+#
+#   docker compose -f docker-compose.dev.yml up --build
+#
+# The values come from a .env file next to this one (cp .env.example .env), or
+# from the defaults below when there is none.
+#
+# This is not a way to deploy Next. To self-host, run Cronum Work
+# (https://github.com/cronumstudio/work), which includes it.
+#
+services:
+  next:
+    build: .
+    container_name: next
+    restart: unless-stopped
+    # Plain start. `node --watch` is NOT used here: its "file changed" notice
+    # travels through inotify, which doesn't always cross a bind mount (network
+    # shares, some Docker Desktop setups). Reloading is done by polling (see
+    # HOT_RELOAD below).
+    command: ["node", "server/index.js"]
+    ports:
+      # host:container. The left one comes from HOST_PORT in .env, in case
+      # 3458 is already taken on the host: that way this file, which is in the
+      # repository, needn't be touched.
+      # It only listens on this machine: without the `127.0.0.1`, the port is
+      # open on every interface, and anyone on the same network reaches a
+      # development server with its administrator account. To reach it from
+      # another device, put a reverse proxy in front and set TRUST_PROXY.
+      - "127.0.0.1:${HOST_PORT:-3458}:3458"
+    volumes:
+      # The SQLite database lives in data/next.db. A relative path is taken
+      # from this folder.
+      - ${DATA_PATH:-./data}:/data
+
+      # --- Live code -----------------------------------------------------
+      # The container reads the code from these folders instead of the one
+      # inside the image, so there is no rebuild for every change:
+      #   · public/ (web) → reload the page and that's it
+      #   · server/ (API) → restarts by itself in ~2 s (HOT_RELOAD)
+      - ${PROJECT_PATH:-.}/server:/app/server:ro
+      - ${PROJECT_PATH:-.}/public:/app/public:ro
+      # Maintenance utilities (password reset), to use them with
+      # "docker exec" without rebuilding the image.
+      - ${PROJECT_PATH:-.}/scripts:/app/scripts:ro
+      - ${PROJECT_PATH:-.}/package.json:/app/package.json:ro
+    environment:
+      TZ: ${TZ:-UTC}
+      PORT: 3458
+      # Hot reload: every two seconds it checks whether anything in server/
+      # changed and, if so, restarts itself. It only makes sense with the code
+      # mounted from outside, which is what this compose does.
+      HOT_RELOAD: ${HOT_RELOAD:-true}
+      BASE_URL: ${BASE_URL:-http://localhost:3458}
+      ADMIN_USER: ${ADMIN_USER:-admin}
+      # Empty: a random password is printed once in the log on the first start.
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      ADMIN_DISPLAY_NAME: ${ADMIN_DISPLAY_NAME:-}
+      # Empty: generated on the first start and kept in the database.
+      SESSION_SECRET: ${SESSION_SECRET:-}
+      # Secure cookies: automatic when BASE_URL starts with https://
+      SECURE_COOKIES: ${SECURE_COOKIES:-}
+      # Proxies in front of Next whose X-Forwarded-For is believed: true = one (the
+      # reverse proxy), a number = that many, cloudflare = Cloudflare in front of one
+      # reverse proxy (see .env.example), false = none.
+      # Nothing sits in front of this container, so none: believing the header
+      # would let any client pick the address the sign-in brake counts.
+      TRUST_PROXY: ${TRUST_PROXY:-false}
+      # Plans: empty keeps Next free and unlimited (see the suite's docs/architecture.md §8)
+      PLANS: ${PLANS:-}
+      DEFAULT_PLAN: ${DEFAULT_PLAN:-}
+      # Built-in OAuth for the MCP; "off" leaves only manual tokens (docs/oauth.md)
+      MCP_OAUTH: ${MCP_OAUTH:-}
+      # Accounts with WorkOS AuthKit (docs/workos.md); unset keeps local accounts
+      AUTH_PROVIDER: ${AUTH_PROVIDER:-}
+      WORKOS_API_KEY: ${WORKOS_API_KEY:-}
+      WORKOS_CLIENT_ID: ${WORKOS_CLIENT_ID:-}
+      WORKOS_AUTHKIT_DOMAIN: ${WORKOS_AUTHKIT_DOMAIN:-}
+      WORKOS_MCP_AUDIENCE: ${WORKOS_MCP_AUDIENCE:-}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      # Accounts from an OpenID Connect provider, with AUTH_PROVIDER=oidc (docs/oidc.md)
+      OIDC_ISSUER: ${OIDC_ISSUER:-}
+      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-}
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:-}
+      OIDC_SCOPES: ${OIDC_SCOPES:-}
+      OIDC_NAME: ${OIDC_NAME:-}
+      # Who may create an account: admin (the default) or open
+      SIGNUP: ${SIGNUP:-}
+      # Outgoing mail: confirmations, new passwords, invitations. Empty: the server's log
+      MAIL_PROVIDER: ${MAIL_PROVIDER:-}
+      MAIL_HOST: ${MAIL_HOST:-}
+      MAIL_PORT: ${MAIL_PORT:-}
+      MAIL_SECURE: ${MAIL_SECURE:-}
+      MAIL_USER: ${MAIL_USER:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      MAIL_STRANGERS_PER_DAY: ${MAIL_STRANGERS_PER_DAY:-}
+      # Emails to whoever runs the install when the server fails (needs MAIL_PROVIDER=smtp)
+      ALERT_EMAIL: ${ALERT_EMAIL:-}
+      # The Contact of /.well-known/security.txt
+      SECURITY_CONTACT: ${SECURITY_CONTACT:-}
+      # Language for people whose browser asks for none Next has: en, es, fr, de or it
+      DEFAULT_LANGUAGE: ${DEFAULT_LANGUAGE:-}
+      # Who push services write to if something goes wrong
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-}
+      # The biggest copy of data an import takes over HTTP, in MB
+      IMPORT_MAX_MB: ${IMPORT_MAX_MB:-}
+      # Owner of the data files (optional; see .env)
+      PUID: ${PUID:-}
+      PGID: ${PGID:-}
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3458/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

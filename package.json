@@ -1,0 +1,19 @@
+{
+  "name": "next",
+  "version": "0.119.3",
+  "private": true,
+  "description": "Self-hosted log of your projects' progress: what was done and what the next step is. PWA and MCP server.",
+  "license": "AGPL-3.0-only",
+  "author": { "name": "Martin Andersen (Cronum Studio)", "url": "https://cronumstudio.com" },
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch scripts/dev.js",
+    "test": "node --test \"test/*.test.js\" && node scripts/smoke-test.js",
+    "i18n": "node server/suite/tools/i18n.mjs app ."
+  },
+  "dependencies": {}
+}

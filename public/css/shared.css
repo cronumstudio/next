@@ -1,0 +1,163 @@
+/* A project's public page (shared.html, js/shared-page.js), over the kit's tokens and base
+   (suite/tokens.css, suite/kit.css): Cronum's cream ground and ink, the project's own hue for its
+   line, and the yolk only for "now", the dot of what comes next. On a wide screen the steps and the
+   lines side by side; on a narrow one, one column with a switch between them. Nothing scrolls
+   sideways but a line itself, inside its panel. */
+
+/* The colours of projects and branches (--hue-*) and the lines' look come from the app's sheet,
+   styles.css, linked before this one. The page's frame is the kit's, the same in every module
+   (suite/public-page.css, linked after styles.css): its ground, the column, the bar, the hero,
+   the footer, embedded, gone, and a frame its owner's plan doesn't allow; and the page scrolls as
+   any page does. */
+.sp {
+  --project: var(--hue-cyan);
+  --sp-accent: var(--project);
+  --sp-color: var(--project);
+}
+
+/* The hero (its mark, name, badge and numbers) and the sections' titles are the kit's
+   (public-page.css), in the project's colour. */
+
+/* -------------------------------- sections -------------------------------- */
+
+.sp-chip {
+  display: inline-block; max-width: 100%;
+  padding: 2px 9px; border-radius: 999px;
+  font-size: 12px; font-weight: 600;
+  background: color-mix(in oklab, var(--line, var(--project)) 13%, var(--kit-panel));
+  color: var(--line, var(--project));
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle;
+}
+
+/* ------------------------------ what comes next ------------------------------ */
+
+.sp-now__list { display: grid; gap: 10px; }
+.sp-next {
+  position: relative;
+  display: flex; gap: 14px; align-items: flex-start;
+  background: var(--kit-panel);
+  border: 1px solid var(--kit-border);
+  border-inline-start: 4px solid var(--line);
+  border-radius: 16px;
+  padding: 16px 18px;
+  box-shadow: 0 12px 30px -24px rgb(0 0 0 / 0.35);
+}
+/* The yolk dot: "now", as everywhere in Cronum. */
+.sp-next__now {
+  flex: none; position: relative; margin-top: 6px;
+  width: 14px; height: 14px; border-radius: 50%;
+  background: var(--kit-now);
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--kit-now) 25%, transparent);
+}
+.sp-next__now::after {
+  content: ''; position: absolute; inset: -4px; border-radius: 50%;
+  border: 2px solid var(--kit-now); opacity: 0;
+  animation: sp-ripple 2.6s ease-out infinite;
+}
+@keyframes sp-ripple {
+  0% { transform: scale(0.7); opacity: 0.7; }
+  100% { transform: scale(2.1); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .sp-next__now::after { animation: none; } }
+.sp-next__body { min-width: 0; display: grid; gap: 4px; }
+.sp-next__body .sp-chip { justify-self: start; }
+.sp-next__title {
+  margin: 0; font-family: var(--cr-font-display); font-size: 20px; line-height: 1.25; overflow-wrap: anywhere;
+}
+.sp-next__summary { margin: 0; color: var(--kit-muted); font-size: 15px; line-height: 1.45; overflow-wrap: anywhere; }
+
+/* ---------------------------------- road ---------------------------------- */
+
+.sp-month + .sp-month { margin-top: 10px; }
+.sp-month__name {
+  position: sticky; top: 0; z-index: 1;
+  margin: 0; padding: 10px 0 8px;
+  font-size: 14px; font-weight: 600; color: var(--kit-text);
+  background: linear-gradient(var(--kit-bg) 70%, transparent);
+}
+.sp-steps { list-style: none; margin: 0; padding: 0; }
+.sp-step {
+  position: relative;
+  display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 12px;
+  padding-bottom: 18px;
+}
+/* The line of the branch it was taken on, from this dot down to the next. */
+.sp-step::before {
+  content: ''; position: absolute; inset-inline-start: 10px; top: 18px; bottom: -2px; width: 2px;
+  background: color-mix(in oklab, var(--line) 40%, var(--kit-border));
+  border-radius: 2px;
+}
+.sp-steps .sp-step:last-child::before { bottom: 8px; }
+.sp-step__dot {
+  position: relative; z-index: 1;
+  width: 14px; height: 14px; margin: 4px 0 0 4px; border-radius: 50%;
+  background: var(--line);
+  box-shadow: 0 0 0 4px var(--kit-bg);
+}
+.sp-step.is-opening .sp-step__dot { background: var(--kit-bg); border: 2.5px solid var(--line); }
+.sp-step__body {
+  min-width: 0;
+  background: var(--kit-panel);
+  border: 1px solid var(--kit-border);
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+.sp-step.is-opening .sp-step__body { background: transparent; border-style: dashed; }
+.sp-step__meta {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px;
+  font-size: 12.5px; color: var(--kit-muted); margin-bottom: 4px;
+}
+.sp-mark { font-weight: 600; color: var(--line); }
+.sp-mark.is-done::before { content: '✓ '; }
+.sp-mark.is-abandoned { color: var(--kit-muted); }
+.sp-mark.is-abandoned::before { content: '✕ '; }
+.sp-step__title { margin: 0; font-size: 16px; font-weight: 650; line-height: 1.35; overflow-wrap: anywhere; }
+.sp-step__title.is-next { font-weight: 600; color: var(--kit-muted); }
+.sp-step__text {
+  margin: 4px 0 0; font-size: 15px; line-height: 1.5; color: color-mix(in oklab, var(--kit-text) 86%, var(--kit-muted));
+  white-space: pre-line; overflow-wrap: anywhere;
+}
+.sp-step__next { margin: 8px 0 0; font-size: 13px; color: var(--kit-muted); overflow-wrap: anywhere; }
+.sp-step__next span { font-weight: 600; }
+.sp-older { color: var(--kit-muted); font-size: 13px; text-align: center; margin: 4px 0 0; }
+
+/* ------------------------------ the two views ------------------------------ */
+
+.sp-switch { display: flex; margin: 8px auto 0; width: max-content; max-width: 100%; }
+.sp-views[data-view="steps"] .sp-view--lines,
+.sp-views[data-view="lines"] .sp-view--steps { display: none; }
+.sp-lines__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.sp-lines__head .sp-section__title { margin: 0; }
+.sp-lines__panel {
+  background: var(--kit-panel);
+  border: 1px solid var(--kit-border);
+  border-radius: 16px;
+  padding: 12px 10px 6px;
+  min-width: 0;
+}
+/* Where a card or a chip of the lines takes the reader: lit a moment. */
+.sp-next.is-lit, .sp-step.is-lit .sp-step__body { animation: sp-lit 1.6s ease-out; }
+@keyframes sp-lit {
+  0%, 30% { box-shadow: 0 0 0 3px color-mix(in oklab, var(--kit-now) 70%, transparent); }
+  100% { box-shadow: 0 0 0 3px transparent; }
+}
+@media (prefers-reduced-motion: reduce) { .sp-next.is-lit, .sp-step.is-lit .sp-step__body { animation: none; } }
+
+/* Wide: both views at once, the steps on one side and the lines on the other, which stay in
+   sight while the steps scroll. */
+@media (min-width: 1024px) {
+  .sp { max-width: 1280px; padding-inline: 32px; }
+  .sp-hero { max-width: 760px; margin: 0 auto; }
+  .sp-switch { display: none; }
+  .sp-views, .sp-views[data-view] {
+    display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 32px; align-items: start;
+  }
+  .sp-views[data-view] .sp-view--steps, .sp-views[data-view] .sp-view--lines { display: block; }
+  .sp-view--lines { position: sticky; top: 16px; }
+}
+
+@media (min-width: 640px) {
+  .sp-step { grid-template-columns: 26px minmax(0, 1fr); gap: 16px; }
+  .sp-step::before { inset-inline-start: 12px; }
+  .sp-step__dot { margin-inline-start: 6px; }
+}

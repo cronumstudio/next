@@ -1,0 +1,759 @@
+/* Next — its own style sheet, over the suite's web kit (/suite/tokens.css and
+   /suite/kit.css, linked before it): the kit draws the frame, sign-in,
+   Settings, notices and dialogs, and its components (buttons, fields, chips,
+   swatches, segmented choices, empty views, group headings) are written on
+   Next's markup as they are; what is here is Next's own: its dialogs' look, the step
+   line, the board, the project view and the overview. No preprocessor and no
+   build: native CSS variables and nothing else.
+
+   Colours, corners and the safe areas are the kit's variables by their own
+   names (--kit-accent, --kit-panel, --look-r-md, --kit-safe-bottom…): the
+   accent is Next's cyan (tokens.css, by <html data-app="next">), the neutrals
+   carry a touch of it, and --kit-now, Cronum Studio's yolk, marks the next
+   step and today, nothing else. Only Next's domain has names of its own. */
+
+:root {
+  /* The colours of projects and branches (PROJECT_COLORS in util.js and
+     store.js): each project's main line takes its own, and its other branches
+     the rest, in the order they were opened. Away from the yolk and from the
+     green, amber and red that say how long a branch has gone still, and dark
+     enough to be read as text on white. */
+  /* The kit's palette by name (palette.js, a step lighter in the dark), the same as in every
+     module; magenta is Next's own from before it, kept for the projects that have it. */
+  --hue-blue: var(--kit-color-blue);
+  --hue-cyan: var(--kit-color-cyan);
+  --hue-teal: var(--kit-color-teal);
+  --hue-olive: var(--kit-color-olive);
+  --hue-brown: var(--kit-color-brown);
+  --hue-pink: var(--kit-color-pink);
+  --hue-plum: var(--kit-color-plum);
+  --hue-violet: var(--kit-color-violet);
+  --hue-indigo: var(--kit-color-indigo);
+  --hue-steel: var(--kit-color-steel);
+  --hue-slate: var(--kit-color-slate);
+  --hue-magenta: #b8457a;
+
+  /* How long a branch has gone without moving. The same colours on the board,
+     in the project view and in the overview. */
+  --fresh: #2e9d62;
+  --stalled: #d9870b;
+  --stuck: #d1453b;
+  --paused: #8a90a0;
+  /* The same said in words: the kit's, which read 4.5:1 on the page, a panel and their soft
+     ground, light and dark (suite-core's web-kit.test.js). The vivid ones above stay for lines,
+     dots and borders. */
+  --fresh-text: var(--kit-ok);
+  --stalled-text: var(--kit-warn);
+  --stuck-text: var(--kit-danger);
+}
+
+/* The dark theme hangs from `data-theme`, which is always "light" or "dark":
+   theme.js resolves it before painting, and then the user's saved theme. */
+:root[data-theme="dark"] {
+  /* In the dark, lighter steps of the same hues; the accent and the
+     neutrals change in the kit. */
+  --hue-magenta: #e8799f;
+  --fresh: #4cc184;
+  --stalled: #f0a531;
+  --stuck: #f06a60;
+  --paused: #7d8394;
+}
+
+/* The kit sets the rest of the page (its reset, the body's type and colours,
+   selected text in the accent, the page that stays put under the frame). */
+a { color: inherit; }
+
+/* ---------------------------- the kit's controls ---------------------------- */
+
+/* Next's growing text boxes (textArea() in util.js) start at two lines, not at
+   the kit's taller box: most steps are only a title. */
+.kit-field textarea { min-height: 44px; line-height: 1.4; }
+/* A project's state beside its name; a finished one struck through. */
+.kit-chip.is-closed { text-decoration: line-through; }
+
+/* ------------------------------- structure ------------------------------- */
+
+/* The view beside the sidebar. At its foot, the room for the floating button, which is there at
+   every width: scrolled to the end, the last project, day or step shows above it. */
+.main-area {
+  container: next-main / inline-size;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 var(--look-gutter) calc(88px + var(--kit-safe-bottom));
+}
+
+/* The view's head (the kit's) reaches over the area's padding to its edges, as in every app, and
+   is what keeps the room at the top: a sticky head would stop below a padding there, with the
+   view showing above it. Within the view's width where the screen is wider than it. */
+.main-area > section > .kit-head { margin: 0 calc(-1 * var(--look-gutter)) 12px; }
+@container kit-app (min-width: 640px) {
+  .main-area > section > .kit-head { margin-block-end: 14px; }
+}
+/* On a phone the view's name may take two lines: beside ☰, ← and «…», one line left a project's
+   name at "🏠 Home renovat…" at 320 px, and the name is nowhere else on the screen. Longer than two
+   lines, it ends in … on the second. */
+@container kit-head (max-width: 419px) {
+  .kit-head[data-pane="list"] .kit-head__title {
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
+    white-space: normal; overflow-wrap: break-word;
+  }
+}
+
+/* An empty view and one loading are the kit's (blank, page); a filter that leaves nothing
+   says so nearer the top (util.js shortBlank). */
+.kit-blank.empty--short { margin-top: 6vh; }
+
+/* --------------------------------- board --------------------------------- */
+
+/* The views take the whole width of the screen: a wider line shows more of its
+   history and gives its chips room. Running text keeps a measure of its own
+   (.entry__body, .found-list). */
+
+/* The filters, and the buttons that zoom every line (graph.js zoomControl()) at the end. */
+.board__bar { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.board__bar .filters { flex: 1 1 auto; min-width: 0; margin: 0; }
+
+.filters {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  margin-bottom: 12px;
+  scrollbar-width: none;
+}
+.filters::-webkit-scrollbar { display: none; }
+
+.projects { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+
+.project {
+  background: var(--kit-panel);
+  border: 1px solid var(--kit-border);
+  border-radius: var(--look-r-lg);
+  padding: 10px 12px 8px;
+  transition: opacity .15s ease;
+}
+:root[data-look="clean"] .project { padding-block: var(--look-row-y); }
+/* What has been idle for a while is still there, but doesn't compete for attention. */
+.project.is-dimmed { opacity: .6; }
+.project.is-dimmed:hover, .project.is-dimmed:focus-within { opacity: 1; }
+/* Made or changed on this device and not sent yet (offline.js): faded until the server has it. */
+.project.is-pending .project__name, .card.is-pending, .graph__dot.is-pending, .entry.is-pending { opacity: .55; }
+
+.project__header {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-bottom: 4px;
+}
+.project__name {
+  font-weight: 700;
+  font-size: var(--look-headline);
+  text-decoration: none;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.project__name:hover { text-decoration: underline; }
+.project__meta { margin-inline-start: auto; font-size: var(--look-footnote); color: var(--kit-muted); white-space: nowrap; }
+.project__meta a { text-decoration: none; }
+.project__meta a:hover { text-decoration: underline; }
+
+/* -------------------------------- the line ------------------------------- */
+
+/* The line and its cards slide sideways together (graph.js, slide()): the
+   past is to the left. No bar: a finger or a trackpad slides it, and the
+   mouse drags it. */
+.graph {
+  container-type: inline-size;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  /* At the start of the history, a trackpad swipe doesn't become "back". */
+  overscroll-behavior-x: contain;
+  /* Two fingers zoom the line (graph.js zoomGestures()), not the page. */
+  touch-action: pan-x pan-y;
+  /* What is left on the left fades out: there is more history, but what
+     matters is on the right, next to the cards. */
+  mask-image: linear-gradient(to right, transparent 0, #000 22px);
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 22px);
+}
+.graph::-webkit-scrollbar { display: none; }
+.graph__strip {
+  /* What the drawing's place is measured from when zooming (canvasLeft()). */
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  width: max-content;
+  min-width: 100%;
+}
+.graph__line {
+  display: flex;
+  flex: 1 0 auto;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.graph.is-dragging, .graph.is-dragging .graph__line { cursor: grabbing; }
+/* The drawing with the chips over it. margin-left:auto: a short line sits next
+   to the cards, not at the far left. */
+.graph__canvas { position: relative; flex: none; margin-left: auto; }
+.graph__svg { display: block; overflow: visible; }
+
+/* An abandoned branch: grey (graph.js ABANDONED) and dashed, from where it left to its chip. */
+.graph__segment.is-abandoned, .graph__connector.is-abandoned { stroke-dasharray: 3 5; opacity: .55; }
+.graph__dot { cursor: pointer; outline: none; }
+.graph__dot:hover .graph__disc, .graph__dot:focus-visible .graph__disc {
+  stroke: var(--kit-text);
+  stroke-width: 2;
+}
+
+/* Where a done or abandoned branch ended: a pill in its colour with ✓ (✕ and
+   grey, dashed, when abandoned) and its name, as wide as graph.js gives it
+   (layout(): the room up to the next thing on its lane). The font and the
+   sizes are the ones graph.js measures with (CHIP_*): change them together. */
+.graph__chip {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px 0 3px;
+  border: 1px solid var(--branch-color);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--branch-color) 14%, var(--kit-panel));
+  color: var(--kit-text);
+  font: 600 13px/1 var(--kit-font);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.graph__chip:hover { background: color-mix(in srgb, var(--branch-color) 24%, var(--kit-panel)); }
+.graph__chip:focus-visible { outline: 2px solid var(--kit-accent); outline-offset: 2px; }
+.graph__chip-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.graph__chip-disc {
+  position: relative;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--branch-color);
+}
+/* The ✓, drawn: a glyph would come from whatever font the device has. */
+.graph__chip-disc::after {
+  content: '';
+  position: absolute;
+  left: 6.2px;
+  top: 3px;
+  width: 5.5px;
+  height: 9.5px;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.graph__chip.is-abandoned {
+  --branch-color: var(--kit-muted);
+  border-style: dashed;
+  background: color-mix(in srgb, var(--kit-muted) 10%, var(--kit-panel));
+  color: var(--kit-muted);
+}
+/* The ✕: two bars where the ✓ was. */
+.graph__chip.is-abandoned .graph__chip-disc::before,
+.graph__chip.is-abandoned .graph__chip-disc::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 8px;
+  width: 10px;
+  height: 2px;
+  border: 0;
+  border-radius: 1px;
+  background: #fff;
+  transform: rotate(45deg);
+}
+.graph__chip.is-abandoned .graph__chip-disc::after { transform: rotate(-45deg); }
+/* Without room for a name, only its disc. */
+.graph__chip.is-collapsed { justify-content: center; padding: 0; border: 0; background: none; }
+
+/* The buttons that zoom the lines out and in: the kit's icons (graph.js zoomControl()). */
+.graph-zoom { flex: none; display: flex; gap: 2px; margin-inline-start: auto; }
+.graph-zoom .kit-icon-btn { width: 34px; height: 34px; }
+.graph-zoom .kit-icon-btn:disabled { opacity: .35; cursor: default; background: none; }
+
+/* As wide as they were beside the line: half the panel, or 340 px when there is room. */
+.graph__cards { flex: none; width: max(150px, 52cqi); }
+@container next-main (min-width: 730px) {
+  .graph__cards { width: 340px; }
+}
+/* One slot per lane: thin when the lane has no card, as tall as the card when
+   it has one. The line is drawn from these heights. */
+.graph__slot { height: 34px; }
+.graph__slot.has-card { height: auto; padding: 3px 0; }
+
+/* The row of dates over the line (graph.js dayBands()): a band per day, every other one shaded as
+   in the drawing, with its date or how long ago. It stays under the view's head while the page
+   goes down the branches (top: graph.js), and follows the line across (followLine()). The font is
+   the app's, the one graph.js measures with (DATE_FONT, appFont()). */
+.graph__dates {
+  position: sticky;
+  z-index: 2;
+  height: 20px;
+  overflow: hidden;
+  background: var(--kit-panel);
+  border-bottom: 1px solid var(--kit-border);
+  mask-image: linear-gradient(to right, transparent 0, #000 22px);
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 22px);
+}
+.graph__track { position: relative; height: 100%; will-change: transform; }
+.graph__day { position: absolute; top: 0; bottom: 0; }
+.graph__day.is-shaded, .graph__shade { background: color-mix(in srgb, var(--kit-text) 4%, transparent); }
+.graph__shade { fill: color-mix(in srgb, var(--kit-text) 4%, transparent); }
+.graph__date {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font: 11px var(--kit-font);
+  color: var(--kit-muted);
+  white-space: nowrap;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  width: 100%;
+  min-height: 44px;
+  padding: 5px 10px 6px 11px;
+  border: 1px solid var(--kit-border);
+  border-inline-start: 4px solid var(--branch-color, var(--kit-accent));
+  border-radius: var(--look-r-md);
+  background: color-mix(in srgb, var(--branch-color, var(--kit-accent)) 7%, var(--kit-panel));
+  text-align: start;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform .1s ease, box-shadow .1s ease;
+}
+.card:hover { box-shadow: var(--kit-shadow); }
+.card:active { transform: scale(.99); }
+.card:focus-visible { outline: 2px solid var(--kit-accent); outline-offset: 2px; }
+
+.card__header {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--look-caption);
+  line-height: 1.3;
+  color: var(--kit-muted);
+}
+.card__branch {
+  /* The kit's small capitals, in the card's own size and its branch's colour. */
+  font-weight: var(--kit-eyebrow-weight);
+  text-transform: uppercase;
+  letter-spacing: var(--kit-eyebrow-spacing);
+  color: var(--branch-color, var(--kit-accent));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.card__when { flex: none; }
+/* The yolk dot of the icon: what the card shows is the next step. */
+.card__branch::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-inline-end: 5px;
+  border-radius: 50%;
+  background: var(--kit-now);
+  vertical-align: 1px;
+}
+.card__text {
+  font-weight: 600;
+  font-size: var(--look-headline);
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.card__text.is-empty { font-weight: 400; font-style: italic; color: var(--kit-muted); }
+
+.card.is-stalled .card__when { color: var(--stalled-text); font-weight: 700; }
+.card.is-stuck .card__when { color: var(--stuck-text); font-weight: 700; }
+.card.is-stuck { border-color: color-mix(in srgb, var(--stuck) 45%, var(--kit-border)); }
+
+/* Someone is on this step (an assistant took it): a live dot and who. On a
+   narrow card it goes to a line of its own rather than cutting both. */
+.card.is-working .card__header { flex-wrap: wrap; row-gap: 1px; }
+.card__working {
+  flex: none;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 700;
+  color: var(--kit-accent);
+}
+.card__working::before,
+.working-note::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-inline-end: 5px;
+  border-radius: 50%;
+  background: var(--kit-accent);
+  vertical-align: 1px;
+  animation: working-pulse 1.6s ease-in-out infinite;
+}
+.card.is-working { border-color: color-mix(in srgb, var(--kit-accent) 45%, var(--kit-border)); }
+/* No news for a while: still there, greyed and still, until someone logs or frees it. */
+.card__working.is-quiet,
+.working-note.is-quiet { color: var(--kit-muted); font-weight: 600; }
+.card__working.is-quiet::before,
+.working-note.is-quiet::before { background: var(--kit-muted); animation: none; }
+@keyframes working-pulse { 50% { opacity: .3; } }
+@media (prefers-reduced-motion: reduce) {
+  .card__working::before, .working-note::before { animation: none; }
+}
+
+/* --------------------------------- bubble -------------------------------- */
+
+.bubble {
+  position: fixed;
+  z-index: 70;
+  padding: 10px 12px;
+  border: 1px solid var(--kit-border);
+  border-radius: var(--look-r-lg);
+  background: var(--kit-panel);
+  box-shadow: var(--kit-shadow);
+  font-size: var(--look-callout);
+  line-height: 1.4;
+  animation: fade-in .12s ease;
+}
+.bubble p { margin: 6px 0 0; overflow-wrap: anywhere; white-space: pre-line; }
+.bubble__header { display: flex; align-items: center; gap: 8px; font-size: var(--look-footnote); }
+.bubble__branch { margin-inline-start: auto; color: var(--kit-muted); font-size: var(--look-caption); }
+.bubble__mark { color: var(--kit-muted); font-style: italic; font-size: var(--look-footnote); }
+.bubble__title { font-weight: 600; }
+/* What was done, cut after a few lines: the whole text is in the project's history. */
+.bubble__done {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+  overflow: hidden;
+  font-size: var(--look-footnote);
+}
+.bubble__title + .bubble__done { margin-top: 2px; color: var(--kit-muted); }
+/* What came next, small, under what was done. */
+.bubble__next { margin-top: 4px; color: var(--kit-muted); font-size: var(--look-caption); overflow-wrap: anywhere; }
+
+/* The pending step, with its detail, above the log form. */
+.pending {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border-inline-start: 4px solid var(--kit-now);
+  border-radius: var(--look-r-md);
+  background: var(--kit-accent-soft);
+}
+.pending p { margin: 4px 0 0; white-space: pre-line; overflow-wrap: anywhere; font-size: var(--look-callout); }
+.pending .pending__detail { color: var(--kit-muted); font-size: var(--look-footnote); }
+
+
+/* Who is on the step, with the button to free it, above the pending step. */
+.working-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  font-size: var(--look-footnote);
+  color: var(--kit-accent);
+}
+.working-note[hidden] { display: none; }
+.working-note::before { margin-inline-end: 0; vertical-align: 0; }
+
+.color-dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+/* ------------------------------ project view ----------------------------- */
+
+/* The project's name, the way back and its buttons are in the view's head (the kit's). */
+.project-view__meta { color: var(--kit-muted); font-size: var(--look-subhead); margin: 0 0 12px; }
+
+.panel {
+  background: var(--kit-panel);
+  border: 1px solid var(--kit-border);
+  border-radius: var(--look-r-lg);
+  padding: 10px 12px;
+}
+
+.closed-branches { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.closed-branch {
+  display: inline-flex;
+  border: 0;
+  color: var(--kit-text);
+  cursor: pointer;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--kit-hover);
+  font-size: var(--look-footnote);
+}
+.closed-branch:hover { box-shadow: var(--kit-shadow); }
+.closed-branch:focus-visible { outline: 2px solid var(--kit-accent); outline-offset: 2px; }
+.closed-branch.is-abandoned { color: var(--kit-muted); }
+
+.day { margin-top: 14px; }
+/* Under a history with only its latest steps: the earlier ones, on asking. */
+.history__more { display: block; margin: 14px auto 0; }
+.day__title { font-size: var(--look-footnote); font-weight: 700; color: var(--kit-muted); margin: 0 0 4px 4px; }
+
+.entry {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr);
+  gap: 4px var(--look-row-gap);
+  width: 100%;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: var(--look-r-md);
+  background: transparent;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+:root[data-look="clean"] .entry { padding-block: var(--look-row-y); }
+.entry:hover { background: var(--kit-hover); }
+.entry:focus-visible { outline: 2px solid var(--kit-accent); outline-offset: 1px; }
+.entry .color-dot { margin-top: 6px; }
+.entry__header { display: flex; flex-wrap: wrap; gap: 2px 8px; font-size: var(--look-footnote); color: var(--kit-muted); }
+.entry__branch { font-weight: 700; color: var(--branch-color, var(--kit-accent)); }
+.entry__mark { font-style: italic; }
+.entry__title { margin: 2px 0 0; font-weight: 600; overflow-wrap: anywhere; }
+.entry__done, .entry__next { margin: 2px 0 0; overflow-wrap: anywhere; white-space: pre-line; }
+.entry__next { color: var(--kit-muted); }
+.entry__next::before { content: "→ "; }
+/* The summary hangs from the next step it explains, indented like its text. */
+.entry__summary { margin: 1px 0 0 1.2em; font-size: var(--look-subhead); overflow-wrap: anywhere; }
+.entry__body { min-width: 0; max-width: 75ch; }
+.entry__detail { margin-top: 4px; font-size: var(--look-subhead); color: var(--kit-muted); }
+.entry__detail summary { cursor: pointer; font-weight: 600; color: var(--branch-color, var(--kit-accent)); }
+.entry__detail p { margin: 4px 0 0; white-space: pre-line; overflow-wrap: anywhere; }
+
+/* -------------------------------- overview ------------------------------- */
+
+.overview__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
+.overview__bar .filters { margin: 0; }
+
+.summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+}
+.stat { padding: 12px 14px; }
+.stat strong { display: block; font-size: max(26px, var(--look-title1)); line-height: 1.1; }
+.stat span { font-size: var(--look-footnote); color: var(--kit-muted); }
+.stat.is-alert strong { color: var(--stuck-text); }
+
+/* Side by side where the screen is wide, rather than rows stretched across it. */
+.stuck-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 8px; }
+.stuck {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 12px;
+  padding: var(--look-row-y) 12px;
+  border: 1px solid var(--kit-border);
+  border-inline-start: 4px solid var(--stalled);
+  border-radius: var(--look-r-md);
+  background: var(--kit-panel);
+  text-decoration: none;
+}
+.stuck.is-stuck { border-inline-start-color: var(--stuck); }
+.stuck:hover { box-shadow: var(--kit-shadow); }
+.stuck__where { font-size: var(--look-footnote); color: var(--kit-muted); overflow-wrap: anywhere; }
+.stuck__where strong { color: var(--kit-text); }
+.stuck__days { grid-row: span 2; align-self: center; font-weight: 700; color: var(--stalled-text); white-space: nowrap; font-size: var(--look-footnote); }
+.stuck.is-stuck .stuck__days { color: var(--stuck-text); }
+.stuck__next { font-weight: 600; overflow-wrap: anywhere; }
+.stuck-list__none { color: var(--kit-muted); margin: 0; }
+
+/* The sidebar's search: what it found, by kind, each a row that opens it. A pending step or an
+   open branch is marked in the accent; what is done or abandoned reads quieter. */
+.found-list { display: grid; gap: 8px; max-width: 900px; }
+.found {
+  display: grid;
+  gap: 2px;
+  padding: var(--look-row-y) 12px;
+  border: 1px solid var(--kit-border);
+  border-radius: var(--look-r-md);
+  background: var(--kit-panel);
+  text-decoration: none;
+}
+.found:hover { box-shadow: var(--kit-shadow); }
+.found.is-open { border-inline-start: 4px solid var(--kit-accent); }
+.found__title { font-weight: 600; overflow-wrap: anywhere; }
+.found.is-done .found__title, .found.is-cancelled .found__title { font-weight: 500; color: var(--kit-muted); }
+.found__where { font-size: var(--look-footnote); color: var(--kit-muted); overflow-wrap: anywhere; }
+
+.timeline { overflow: hidden; }
+.timeline svg { display: block; width: 100%; height: auto; overflow: visible; }
+.timeline__axis { font-size: var(--look-caption2); fill: var(--kit-muted); }
+.timeline__grid { stroke: var(--kit-border); stroke-width: 1; }
+/* Today, in the yolk of "now": solid, so it never reads as one of the dotted waits. */
+.timeline__today { stroke: var(--kit-now); stroke-width: 2; }
+.timeline__name { font-size: var(--look-caption); font-weight: 700; fill: var(--kit-text); }
+.timeline__name.is-paused { fill: var(--kit-muted); font-weight: 600; }
+.timeline__wait { stroke-width: 3; stroke-dasharray: 2 4; stroke-linecap: round; }
+.timeline a { cursor: pointer; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: var(--look-footnote); color: var(--kit-muted); margin-top: 8px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { display: inline-block; width: 18px; height: 0; border-top: 3px dotted currentColor; }
+
+/* -------------------------------- notices -------------------------------- */
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* -------------------------------- dialogs -------------------------------- */
+
+/* Next's dialogs are the kit's, look included (suite/ui.js formDialog, kit.css .kit-dialog: the
+   header, body and footer with no lines, the sheet from the bottom on a phone, the backdrop, the
+   error inside), as in every module (web-kit.md, rule 13); its width too: a form's 560 px, a
+   question's 420 (QUESTION_WIDTH). Only the step's card draws its own head, below. */
+.dialog__text { margin: 0; white-space: pre-line; }
+
+.stack { display: grid; gap: 14px; }
+
+/* --------------------------------- the card -------------------------------- */
+
+/* A branch's card, opened: it reads as the card it comes from (the branch's
+   colour down its left edge) and not as a form. The fields only appear under
+   the way the step ends, once one is chosen. */
+.step-card .kit-icon-btn .kit-icon { width: 19px; height: 19px; }
+.step-card .kit-dialog__header { align-items: center; padding: 8px 10px 8px 20px; }
+.step-card__where {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: var(--look-footnote);
+  color: var(--kit-muted);
+}
+.step-card__names { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.step-card__when { flex: none; }
+.step-card__when::before { content: '·'; margin-inline-end: 8px; }
+.step-card__step {
+  display: grid;
+  gap: 8px;
+  padding: 2px 0 2px 14px;
+  border-inline-start: 4px solid var(--branch-color, var(--kit-accent));
+}
+.step-card__title { margin: 0; font-size: 19px; line-height: 1.3; overflow-wrap: anywhere; }
+:root[data-look="clean"] .step-card__title { font-size: var(--look-title2); }
+.step-card__title.is-empty { font-weight: 400; font-style: italic; color: var(--kit-muted); }
+.step-card__summary { margin: 0; font-size: var(--look-callout); line-height: 1.5; overflow-wrap: anywhere; }
+.step-card__detail summary { cursor: pointer; color: var(--kit-accent); font-size: var(--look-subhead); font-weight: 600; }
+.step-card__detail p {
+  margin: 8px 0 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  font-size: var(--look-callout);
+  line-height: 1.5;
+  color: var(--kit-muted);
+}
+.step-card__step .kit-link { justify-self: start; }
+/* In Cronum Work: when something linked with the pending step is done, the card says so. */
+.step-card__hint {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0; padding: 8px 12px;
+  border-radius: var(--look-r-md); background: var(--kit-accent-soft); font-size: var(--look-subhead);
+}
+.step-card__hint[hidden] { display: none; }
+/* The branch's Linked row under the step's: its own name, and the step's row keeps the one «+ Link». */
+.kit-linked.is-secondary .kit-linked__add { display: none; }
+.step-card__ways { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.step-card__way {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 46px;
+  padding: 8px 10px;
+  border: 1px solid var(--kit-border);
+  border-radius: var(--look-r-md);
+  background: var(--kit-panel);
+  color: var(--kit-text);
+  font: inherit;
+  font-size: var(--look-subhead);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .12s ease, border-color .12s ease;
+}
+.step-card__way:hover { background: var(--kit-hover); }
+.step-card__way:focus-visible { outline: 2px solid var(--kit-accent); outline-offset: 2px; }
+.step-card__way span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.step-card__way[aria-pressed="true"] {
+  border-color: var(--kit-accent);
+  background: var(--kit-accent-soft);
+  color: var(--kit-accent);
+}
+.step-card .kit-icon .is-filled { fill: currentColor; }
+.step-card__panel { padding-top: 14px; border-top: 1px solid var(--kit-border); }
+/* What the dot will say, when the step was done as it was written. */
+.step-card__dot { display: flex; align-items: flex-start; gap: 8px; margin: 0; font-size: var(--look-callout); line-height: 1.45; }
+.step-card__dot .kit-icon { margin-top: 1px; color: var(--fresh); }
+
+code, .code {
+  font-family: var(--kit-font-mono);
+  font-size: var(--look-footnote);
+  word-break: break-all;
+  user-select: all;
+}
+
+/* --------------------------------- Clean --------------------------------- */
+
+/* ------------------------------- sharing ------------------------------- */
+
+/* Whose a shared project is, or how many have one's own, beside its name. */
+.shared-marks { display: inline-flex; gap: 6px; }
+.shared-mark {
+  display: inline-flex; align-items: center; gap: 4px; min-width: 0;
+  font-size: var(--look-footnote); color: var(--kit-muted);
+}
+.shared-mark svg { width: 14px; height: 14px; flex: none; }
+.shared-mark > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 14ch; }
+.shared-mark__view::before { content: '· '; }
+
+/* An entry of a project shared to follow: read, not opened. */
+.entry.is-read { cursor: default; }
+
+/* --------------------------------- sidebar -------------------------------- */
+
+/* The kit's entries and groups (sidebar.js): a project's emoji or colour, the kit's shared mark.
+   Next's own: a paused one dimmed, as on the board. */
+[data-project][data-paused] > .kit-nav__label { color: var(--kit-muted); }
+[data-project][data-paused] > :is(.kit-nav__swatch, .kit-nav__emoji, .kit-nav__lead) { opacity: .5; }
+.group-pick { width: 100%; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.group-pick:hover { background: var(--kit-hover); }
+.group-pick .kit-list__text { flex: 1; }
+
+/* ---------------------------------- tabs ---------------------------------- */
+
+/* A view's lines and summary (the overview's and a project's): the kit's tabs, as /admin has
+   them, under the view's head and as wide as the view. */
+.view-tabs { max-width: none; margin: 0 0 14px; padding: 0; }
+/* In the view's head: the tabs, then the filters or the period, in sight while the view
+   scrolls. The head's own line closes them: the tabs' track would be a second line over it. */
+/* One column that may shrink: the filters scroll in their own row, never the pane. */
+.kit-head > .head-below { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: 10px; margin-top: 6px; }
+.kit-head > .head-below > .view-tabs { margin: 0; border-bottom: 0; }
+.kit-head > .head-below > :is(.board__bar, .overview__bar) { margin-bottom: 0; }
+.project-view__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
